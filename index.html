@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super AI Assistant — Created by Huzaifa Khan</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-user: #3b82f6;
+      --bg-bot: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 850px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: var(--bg-panel);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    header {
+      padding: 14px 24px;
+      background: #0b1120;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    header h1 { font-size: 1.2rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+
+    .creator-tag {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .creator-tag span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .controls { display: flex; gap: 10px; }
+
+    .toggle-btn {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .toggle-btn.active { background: var(--accent); color: #0f172a; font-weight: bold; border-color: var(--accent); }
+
+    #chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .user-msg {
+      background: var(--bg-user);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bot-msg {
+      background: var(--bg-bot);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .bot-msg img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+    }
+
+    .input-area {
+      padding: 14px 16px 8px 16px;
+      background: #0b1120;
+      display: flex;
+      gap: 10px;
+      border-top: 1px solid #334155;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button.icon-btn {
+      padding: 0 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+
+    button.icon-btn:hover { opacity: 0.9; }
+    button.mic-listening { background: #ef4444; color: white; animation: pulse 1s infinite; }
+
+    footer {
+      background: #0b1120;
+      text-align: center;
+      padding: 6px 16px 10px 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    footer strong {
+      color: var(--accent);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="brand">
+      <h1>🤖 Super AI Studio</h1>
+      <div class="creator-tag">Created by <span>Huzaifa Khan</span></div>
+    </div>
+    <div class="controls">
+      <button id="voice-reply-btn" class="toggle-btn active" onclick="toggleVoiceReply()">🔊 Voice Reply: ON</button>
+      <button class="toggle-btn" onclick="clearChat()">🗑️ Clear</button>
+    </div>
+  </header>
+
+  <div id="chat-box">
+    <div class="message bot-msg">Hello! I am <b>Super AI Assistant</b>, created by <b>Huzaifa Khan</b>.<br>• Ask me anything (with live web updates)!<br>• Click <b>🎤</b> to talk.<br>• Type <b>/image [description]</b> to generate AI art.</div>
+  </div>
+
+  <div class="input-area">
+    <button id="mic-btn" class="icon-btn" onclick="startVoiceInput()" title="Speak">🎤</button>
+    <input type="text" id="user-input" placeholder="Ask anything or type '/image a cyber dragon'..." onkeypress="handleKeyPress(event)" />
+    <button class="icon-btn" onclick="sendMessage()">Send</button>
+  </div>
+
+  <footer>
+    Developed &amp; Designed by <strong>Huzaifa Khan</strong>
+  </footer>
+</div>
+
+<script>
+  const chatBox = document.getElementById('chat-box');
+  const userInput = document.getElementById('user-input');
+  const micBtn = document.getElementById('mic-btn');
+  const voiceReplyBtn = document.getElementById('voice-reply-btn');
+  let voiceReplyEnabled = true;
+
+  function toggleVoiceReply() {
+    voiceReplyEnabled = !voiceReplyEnabled;
+    voiceReplyBtn.textContent = voiceReplyEnabled ? '🔊 Voice Reply: ON' : '🔇 Voice Reply: OFF';
+    voiceReplyBtn.classList.toggle('active', voiceReplyEnabled);
+    if (!voiceReplyEnabled) window.speechSynthesis.cancel();
+  }
+
+  function speakText(text) {
+    if (!voiceReplyEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1.05;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Voice input is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    micBtn.classList.add('mic-listening');
+
+    recognition.onresult = (event) => {
+      userInput.value = event.results[0][0].transcript;
+      sendMessage();
+    };
+
+    recognition.onend = () => micBtn.classList.remove('mic-listening');
+    recognition.onerror = () => micBtn.classList.remove('mic-listening');
+    recognition.start();
+  }
+
+  function appendMessage(content, isUser = false, isHTML = false) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${isUser ? 'user-msg' : 'bot-msg'}`;
+    if (isHTML) {
+      msgDiv.innerHTML = content;
+    } else {
+      msgDiv.textContent = content;
+    }
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return msgDiv;
+  }
+
+  function handleKeyPress(e) {
+    if (e.key === 'Enter') sendMessage();
+  }
+
+  function clearChat() {
+    chatBox.innerHTML = '<div class="message bot-msg">Chat cleared! Created by <b>Huzaifa Khan</b> — how can I help you next?</div>';
+  }
+
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    appendMessage(text, true);
+    userInput.value = '';
+
+    // Send /image command to Python backend
+    if (text.toLowerCase().startsWith('/image ')) {
+      const prompt = text.slice(7).trim();
+      const loadingMsg = appendMessage(`🎨 Generating image for: <i>"${prompt}"</i>...`, false, true);
+
+      try {
+        const response = await fetch("/generate-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: prompt })
+        });
+        const data = await response.json();
+
+        if (data.image) {
+          loadingMsg.innerHTML = `Here is your generated image for <b>"${prompt}"</b>:<br><img src="${data.image}" alt="${prompt}" />`;
+          speakText("Here is the image you requested.");
+        } else {
+          loadingMsg.textContent = `⚠️ ${data.error || "Could not generate image."}`;
+        }
+      } catch (error) {
+        loadingMsg.textContent = "⚠️ Could not reach the Python server for image generation.";
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return;
+    }
+
+    // Send text message to Python Flask backend
+    const botMsg = appendMessage("Thinking...");
+    try {
+      const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await response.json();
+      botMsg.textContent = data.reply;
+      speakText(data.reply);
+    } catch (error) {
+      botMsg.textContent = "⚠️ Could not reach the Python server. Make sure app.py is running.";
+    }
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+</script>
+
+</body>
+</html>
